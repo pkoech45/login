@@ -3,107 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Login Page</title>
+    <title>Login</title>
+
     <style>
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
             font-family: Arial, sans-serif;
         }
 
         body {
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            background: #f4f4f4;
+            background: #f4f6f8;
         }
 
         .login-container {
+            width: 100%;
+            max-width: 360px;
             background: #fff;
             padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-            width: 320px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
         }
 
-        .login-container h2 {
+        h2 {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            color: #222;
         }
 
         .input-group {
-            margin-bottom: 15px;
+            margin-bottom: 20px;
         }
 
-        .input-group label {
+        label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
             font-weight: bold;
+            color: #333;
         }
 
-        .input-group input {
+        .phone-input {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        .login-btn {
-            width: 100%;
-            padding: 10px;
-            background: #007BFF;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+            border-radius: 6px;
             font-size: 16px;
+            outline: none;
         }
 
-        .login-btn:hover {
+        .phone-input:focus {
+            border-color: #007bff;
+        }
+
+        .pin-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .pin-box {
+            width: 55px;
+            height: 55px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .pin-box:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #007bff;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
             background: #0056b3;
         }
 
-        .footer {
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .message {
             text-align: center;
             margin-top: 15px;
             font-size: 14px;
         }
-
-        .footer a {
-            text-decoration: none;
-            color: #007BFF;
-        }
-
-        .footer a:hover {
-            text-decoration: underline;
-        }
     </style>
 </head>
+
 <body>
 
-    <div class="login-container">
-        <h2>Login</h2>
+<div class="login-container">
 
-        <form action="#" method="post">
-            <div class="input-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" placeholder="Enter username" required>
-            </div>
+    <h2>Login</h2>
 
-            <div class="input-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter password" required>
-            </div>
+    <form id="loginForm">
 
-            <button type="submit" class="login-btn">Login</button>
-        </form>
-
-        <div class="footer">
-            <p>Don't have an account? <a href="#">Sign Up</a></p>
+        <div class="input-group">
+            <label for="phone">Phone Number</label>
+            <input
+                type="tel"
+                id="phone"
+                class="phone-input"
+                placeholder="Enter phone number"
+                required
+            >
         </div>
-    </div>
+
+        <div class="input-group">
+            <label>4-Digit PIN</label>
+
+            <div class="pin-boxes">
+                <input type="password" class="pin-box" maxlength="1"
+                       inputmode="numeric" autocomplete="one-time-code">
+
+                <input type="password" class="pin-box" maxlength="1"
+                       inputmode="numeric">
+
+                <input type="password" class="pin-box" maxlength="1"
+                       inputmode="numeric">
+
+                <input type="password" class="pin-box" maxlength="1"
+                       inputmode="numeric">
+            </div>
+        </div>
+
+        <button type="submit" id="loginButton">
+            Login
+        </button>
+
+        <div class="message" id="message"></div>
+
+    </form>
+
+</div>
+
+<script>
+
+const API_URL = "https://6a7ae4d98c69b3eb4a17a33f.mockapi.io/login";
+
+const pinBoxes = document.querySelectorAll(".pin-box");
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+
+// Move automatically to the next PIN box
+pinBoxes.forEach((box, index) => {
+
+    box.addEventListener("input", function () {
+
+        this.value = this.value.replace(/\D/g, "");
+
+        if (this.value && index < pinBoxes.length - 1) {
+            pinBoxes[index + 1].focus();
+        }
+    });
+
+    // Allow backspace to move to previous box
+    box.addEventListener("keydown", function (e) {
+
+        if (e.key === "Backspace" && !this.value && index > 0) {
+            pinBoxes[index - 1].focus();
+        }
+
+    });
+
+});
+
+
+// Login
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const phone = document.getElementById("phone").value.trim();
+
+    let pin = "";
+
+    pinBoxes.forEach(box => {
+        pin += box.value;
+    });
+
+    if (pin.length !== 4) {
+        message.textContent = "Please enter your 4-digit PIN.";
+        message.style.color = "red";
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+    message.textContent = "";
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                phone: phone,
+                pin: pin
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Login request failed");
+        }
+
+        const data = await response.json();
+
+        console.log("Login response:", data);
+
+        message.textContent = "Login successful.";
+        message.style.color = "green";
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.textContent = "Unable to connect. Please try again.";
+        message.style.color = "red";
+
+    } finally {
+
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+
+    }
+
+});
+
+</script>
 
 </body>
 </html>
