@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Internet Banking Login</title>
 
     <style>
         * {
@@ -24,16 +24,36 @@
         .login-container {
             width: 100%;
             max-width: 360px;
-            background: #fff;
+            background: #ffffff;
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Welcome text */
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .welcome {
+            color: #007bff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .internet-banking {
+            color: #28a745;
+            font-size: 24px;
+            font-weight: bold;
         }
 
         h2 {
             text-align: center;
             margin-bottom: 25px;
             color: #222;
+            font-size: 22px;
         }
 
         .input-group {
@@ -47,6 +67,7 @@
             color: #333;
         }
 
+        /* Phone number */
         .phone-input {
             width: 100%;
             padding: 12px;
@@ -60,6 +81,7 @@
             border-color: #007bff;
         }
 
+        /* PIN boxes */
         .pin-boxes {
             display: flex;
             justify-content: center;
@@ -82,6 +104,7 @@
             box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
         }
 
+        /* Login button */
         button {
             width: 100%;
             padding: 13px;
@@ -115,12 +138,20 @@
 
 <div class="login-container">
 
+    <!-- Welcome heading -->
+    <div class="welcome-text">
+        <div class="welcome">Welcome to</div>
+        <div class="internet-banking">Internet Banking</div>
+    </div>
+
     <h2>Login</h2>
 
     <form id="loginForm">
 
+        <!-- Phone Number -->
         <div class="input-group">
             <label for="phone">Phone Number</label>
+
             <input
                 type="tel"
                 id="phone"
@@ -130,21 +161,42 @@
             >
         </div>
 
+        <!-- 4 Digit PIN -->
         <div class="input-group">
+
             <label>4-Digit PIN</label>
 
             <div class="pin-boxes">
-                <input type="password" class="pin-box" maxlength="1"
-                       inputmode="numeric" autocomplete="one-time-code">
 
-                <input type="password" class="pin-box" maxlength="1"
-                       inputmode="numeric">
+                <input
+                    type="password"
+                    class="pin-box"
+                    maxlength="1"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                >
 
-                <input type="password" class="pin-box" maxlength="1"
-                       inputmode="numeric">
+                <input
+                    type="password"
+                    class="pin-box"
+                    maxlength="1"
+                    inputmode="numeric"
+                >
 
-                <input type="password" class="pin-box" maxlength="1"
-                       inputmode="numeric">
+                <input
+                    type="password"
+                    class="pin-box"
+                    maxlength="1"
+                    inputmode="numeric"
+                >
+
+                <input
+                    type="password"
+                    class="pin-box"
+                    maxlength="1"
+                    inputmode="numeric"
+                >
+
             </div>
         </div>
 
@@ -158,102 +210,139 @@
 
 </div>
 
+
 <script>
 
-const API_URL = "https://6a7ae4d98c69b3eb4a17a33f.mockapi.io/login";
+    const API_URL =
+        "https://6a7ae4d98c69b3eb4a17a33f.mockapi.io/login";
 
-const pinBoxes = document.querySelectorAll(".pin-box");
-const form = document.getElementById("loginForm");
-const message = document.getElementById("message");
-const loginButton = document.getElementById("loginButton");
-
-
-// Move automatically to the next PIN box
-pinBoxes.forEach((box, index) => {
-
-    box.addEventListener("input", function () {
-
-        this.value = this.value.replace(/\D/g, "");
-
-        if (this.value && index < pinBoxes.length - 1) {
-            pinBoxes[index + 1].focus();
-        }
-    });
-
-    // Allow backspace to move to previous box
-    box.addEventListener("keydown", function (e) {
-
-        if (e.key === "Backspace" && !this.value && index > 0) {
-            pinBoxes[index - 1].focus();
-        }
-
-    });
-
-});
+    const pinBoxes = document.querySelectorAll(".pin-box");
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const loginButton = document.getElementById("loginButton");
 
 
-// Login
-form.addEventListener("submit", async function(e) {
+    /* PIN BOX FUNCTIONALITY */
 
-    e.preventDefault();
+    pinBoxes.forEach((box, index) => {
 
-    const phone = document.getElementById("phone").value.trim();
+        box.addEventListener("input", function () {
 
-    let pin = "";
+            // Allow numbers only
+            this.value = this.value.replace(/\D/g, "");
 
-    pinBoxes.forEach(box => {
-        pin += box.value;
-    });
+            // Move to next box
+            if (
+                this.value &&
+                index < pinBoxes.length - 1
+            ) {
+                pinBoxes[index + 1].focus();
+            }
 
-    if (pin.length !== 4) {
-        message.textContent = "Please enter your 4-digit PIN.";
-        message.style.color = "red";
-        return;
-    }
-
-    loginButton.disabled = true;
-    loginButton.textContent = "Logging in...";
-    message.textContent = "";
-
-    try {
-
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                phone: phone,
-                pin: pin
-            })
         });
 
-        if (!response.ok) {
-            throw new Error("Login request failed");
+
+        // Backspace moves to previous box
+        box.addEventListener("keydown", function (e) {
+
+            if (
+                e.key === "Backspace" &&
+                !this.value &&
+                index > 0
+            ) {
+                pinBoxes[index - 1].focus();
+            }
+
+        });
+
+    });
+
+
+    /* LOGIN */
+
+    form.addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        const phone =
+            document.getElementById("phone").value.trim();
+
+        let pin = "";
+
+        pinBoxes.forEach(box => {
+            pin += box.value;
+        });
+
+
+        // Check PIN
+        if (pin.length !== 4) {
+
+            message.textContent =
+                "Please enter your 4-digit PIN.";
+
+            message.style.color = "red";
+
+            return;
         }
 
-        const data = await response.json();
 
-        console.log("Login response:", data);
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+        message.textContent = "";
 
-        message.textContent = "Login successful.";
-        message.style.color = "green";
 
-    } catch (error) {
+        try {
 
-        console.error(error);
+            const response = await fetch(API_URL, {
 
-        message.textContent = "Unable to connect. Please try again.";
-        message.style.color = "red";
+                method: "POST",
 
-    } finally {
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-        loginButton.disabled = false;
-        loginButton.textContent = "Login";
+                body: JSON.stringify({
+                    phone: phone,
+                    pin: pin
+                })
 
-    }
+            });
 
-});
+
+            if (!response.ok) {
+                throw new Error("Login request failed");
+            }
+
+
+            const data = await response.json();
+
+            console.log("Login response:", data);
+
+
+            message.textContent =
+                "Login successful.";
+
+            message.style.color = "green";
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.textContent =
+                "Unable to connect. Please try again.";
+
+            message.style.color = "red";
+
+
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+
+        }
+
+    });
 
 </script>
 
